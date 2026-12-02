@@ -1,50 +1,68 @@
-# ML & AI Engineering Portfolio — Summary
+# 🧠 ML & AI Engineering Portfolio
 
-This portfolio has twelve end-to-end projects. Five are core ML projects.
-Seven are AI Engineering projects.
+![Projects](https://img.shields.io/badge/projects-12-blue)
+![ML Projects](https://img.shields.io/badge/ML%20projects-5-informational)
+![AI Engineering Projects](https://img.shields.io/badge/AI%20Engineering%20projects-7-success)
+![Deployed](https://img.shields.io/badge/deployed-AWS%20ECS%20Fargate-orange)
+![Status](https://img.shields.io/badge/status-every%20project%20verified%20live-brightgreen)
 
-Together they cover supervised classification, time-series
-forecasting, unsupervised anomaly detection, NLP, retrieval-augmented
-agents, structured-output reliability engineering, multi-agent
-orchestration, systematic evaluation/guardrails, fine-tuning, and
-multimodal vision-direct extraction, and a hybrid design where an LLM makes
-one judgment and tested code does everything else. Every project was deployed and
-verified, not just built and left in a notebook.
+This portfolio has **twelve end-to-end projects**: five core ML projects, and
+seven AI Engineering projects (numbered 1–7 in build order — the last two,
+Prepaid Expense Identification and Fixed Asset Register, were built after the
+original five to extend the same pattern to two new accounting-automation
+domains).
 
-The seven AI Engineering projects close a real, current market gap.
-Live research into current hiring data showed RAG, vector databases,
-agent orchestration, structured-output reliability engineering,
-systematic evaluation, and fine-tuning as the highest-premium skill
-cluster. This was verified directly, not assumed. None of the five
-original ML projects touch these skills.
+Together they cover supervised classification, time-series forecasting,
+unsupervised anomaly detection, NLP, retrieval-augmented agents,
+structured-output reliability engineering, multi-agent orchestration,
+systematic evaluation/guardrails, fine-tuning, and multimodal vision-direct
+extraction — a hybrid design where an LLM makes one narrow judgment and
+tested code does everything else. **Every project was deployed and verified,
+not just built and left in a notebook.**
+
+The seven AI Engineering projects close a real, current market gap. Live
+research into current hiring data showed RAG, vector databases, agent
+orchestration, structured-output reliability engineering, systematic
+evaluation, and fine-tuning as the highest-premium skill cluster. This was
+verified directly, not assumed. None of the five core ML projects touch
+these skills.
+
+### 📋 Contents
+
+- [The five ML projects at a glance](#-the-five-ml-projects-at-a-glance)
+- [The seven AI Engineering projects at a glance](#-the-seven-ai-engineering-projects-at-a-glance)
+- [What this portfolio actually demonstrates](#-what-this-portfolio-actually-demonstrates)
+- [Resume bullets](#-resume-bullets-pick-and-adapt-per-application)
+- [Interview talking points (STAR-style)](#-interview-talking-points-star-style-drawn-from-real-events)
+- [Where each project's full write-up lives](#-where-each-projects-full-write-up-lives)
 
 ---
 
-## The five ML projects at a glance
+## 📈 The five ML projects at a glance
 
 | | Time-Series Forecasting | Credit Risk Classification | GL Anomaly Detection | Financial NLP | Financial RAG Agent |
 |---|---|---|---|---|---|
-| **Problem type** | Regression / forecasting | Supervised classification (imbalanced) | Unsupervised anomaly detection | NLP: sentiment classification + real-world signal test | Retrieval-augmented generation + agentic tool use | Structured extraction (the model classifies each invoice line's cost type) + deterministic capitalization, depreciation, and journal entries + an external standards-drift watch agent |
-| **Data** | Apple's real SEC filings (35 quarters) | Real Lending Club data (1.05M rows, 425K resolved) | Synthetic GL data (20K entries, statistically verified against Benford's Law) | Financial PhraseBank (2,264 real sentences) + Apple's real 10-K filings | 19 real 10-K filings across Apple, Microsoft, JPMorgan Chase | Synthetic multi-line invoices (a 72-line development set across PDF text, page images and photos; a separately sealed 49-line PDF-text + 6-line photo holdout, run once); an IRS Publication 946-verified useful-life table; live external standards pages (FASB, IFRS) polled for drift |
-| **Core technique** | SARIMA, Prophet, XGBoost, LSTM | Logistic regression, Random Forest, XGBoost (class-weighted + SMOTE) | Isolation Forest, autoencoder | TF-IDF+LogReg, FinBERT (zero-shot), DistilBERT (fine-tuned) | ChromaDB + sentence-transformers retrieval, LangChain `create_agent()`, Claude Haiku 4.5 | The model labels only each line's cost type; a verified useful-life lookup table, an exact-decimal straight-line schedule, a dollar safe-harbor capitalization rule (with a same-vendor invoice-splitting detector), and balanced journal entries are all deterministic code, never the model. A separate `httpx`-based watcher flags external standards-page changes for a human to decide, and never edits the rulebook itself |
-| **Core finding** | Simpler models with explicit seasonal structure beat flexible/deep models on small data | Class weighting beats SMOTE. XGBoost wins on PR-AUC | A hypothesis was tested and refuted. Models have complementary, mechanistically-explained strengths | A hypothesis was tested and completely confirmed (15/15). A "strong" real-world correlation was shown to be statistically fragile via leave-one-out analysis | 100% agent routing accuracy, including 2 deliberately adversarial "trap" questions. A mechanical groundedness check found and precisely explained a real, bounded hallucination | The sealed holdout (run once, never tuned on) scored 49 of 49 lines on PDF text and 6 of 6 on photos, zero flagged, zero silent errors — matching development-set accuracy, real evidence the system generalizes rather than being fitted to its own tuning data. 870 offline unit tests pass with no API key needed |
-| **Deployment** | ECS Fargate batch task + FastAPI/Streamlit (Docker-tested) | ECS Fargate batch task, 525MB S3 data pipeline | ECS Fargate batch task, self-contained (generates own data) | ECS Fargate, 4 separate sub-pipeline task runs, cross-project S3 dependency | A live ECS Service. First project with real inbound networking and a real managed secret | A live ECS Service on Fargate, Docker-built and verified both locally and in-container (a missing data file in the Docker image was caught by reproducing the exact 500 error in a sandboxed simulation, before and after the fix), then verified live by opening the demo in a real browser |
-| **Real bugs found & fixed** | `uvicorn` import path gotcha, container filesystem isolation, S3 client timeout | Windows/Linux case-sensitivity, stale Docker CMD, IAM role mixup, missing log group permission | Same case-sensitivity/CMD lessons applied proactively. Stale local files caught via S3 path verification | Broken/deprecated public dataset infrastructure (3 layers deep), a fiscal-year calculation bug, a slow Docker build diagnosed and fixed | 4 distinct real HTML parsing bugs, a silently-wrong extraction caught only by manual verification, and 5 distinct deployment/IAM/networking issues in a single live deployment session | `Dockerfile` silently omitting 4 of 5 required data files (image-only bug, the dev server was never affected); `httpx` present in dev requirements but missing from the service's deploy requirements, breaking the container at runtime; a generic exception-name error shown to users replaced with the real HTTP status and a concrete recommendation; a dedup bug in the findings feed caught by its own regression test before shipping (deciding the newest duplicate was incorrectly resurrecting an older, superseded one); a site actively blocking the watcher (FASB, HTTP 403) diagnosed as bot detection, documented as a standing manual-check limitation rather than papered over |
+| 🧩 **Problem type** | Regression / forecasting | Supervised classification (imbalanced) | Unsupervised anomaly detection | NLP: sentiment classification + real-world signal test | Retrieval-augmented generation + agentic tool use |
+| 🗂️ **Data** | Apple's real SEC filings (35 quarters) | Real Lending Club data (1.05M rows, 425K resolved) | Synthetic GL data (20K entries, statistically verified against Benford's Law) | Financial PhraseBank (2,264 real sentences) + Apple's real 10-K filings | 19 real 10-K filings across Apple, Microsoft, JPMorgan Chase |
+| ⚙️ **Core technique** | SARIMA, Prophet, XGBoost, LSTM | Logistic regression, Random Forest, XGBoost (class-weighted + SMOTE) | Isolation Forest, autoencoder | TF-IDF+LogReg, FinBERT (zero-shot), DistilBERT (fine-tuned) | ChromaDB + sentence-transformers retrieval, LangChain `create_agent()`, Claude Haiku 4.5 |
+| 💡 **Core finding** | Simpler models with explicit seasonal structure beat flexible/deep models on small data | Class weighting beats SMOTE. XGBoost wins on PR-AUC | A hypothesis was tested and refuted. Models have complementary, mechanistically-explained strengths | A hypothesis was tested and completely confirmed (15/15). A "strong" real-world correlation was shown to be statistically fragile via leave-one-out analysis | 100% agent routing accuracy, including 2 deliberately adversarial "trap" questions. A mechanical groundedness check found and precisely explained a real, bounded hallucination |
+| 🚀 **Deployment** | ECS Fargate batch task + FastAPI/Streamlit (Docker-tested) | ECS Fargate batch task, 525MB S3 data pipeline | ECS Fargate batch task, self-contained (generates own data) | ECS Fargate, 4 separate sub-pipeline task runs, cross-project S3 dependency | A live ECS Service. First project with real inbound networking and a real managed secret |
+| 🐛 **Real bugs found & fixed** | `uvicorn` import path gotcha, container filesystem isolation, S3 client timeout | Windows/Linux case-sensitivity, stale Docker CMD, IAM role mixup, missing log group permission | Same case-sensitivity/CMD lessons applied proactively. Stale local files caught via S3 path verification | Broken/deprecated public dataset infrastructure (3 layers deep), a fiscal-year calculation bug, a slow Docker build diagnosed and fixed | 4 distinct real HTML parsing bugs, a silently-wrong extraction caught only by manual verification, and 5 distinct deployment/IAM/networking issues in a single live deployment session |
 
-## The seven AI Engineering projects at a glance
+## 🤖 The seven AI Engineering projects at a glance
 
 | | Financial Doc Extraction | Month-End Close Assistant | Compliance-Aware AI Guardrails | Journal Entry Classifier + LayoutLMv2 | Multimodal Receipt Processing | Prepaid Expense Identification & Amortization | Fixed Asset Register & Depreciation Schedule |
 |---|---|---|---|---|---|---|---|
-| **Problem type** | Structured extraction + output reliability engineering | Multi-agent orchestration | Systematic evaluation + defense-in-depth guardrails | Fine-tuning (SFT) + layout-aware document understanding | Vision-direct multimodal extraction | Document understanding + judgment (capitalize vs. expense) with deterministic accounting | Structured extraction (the model classifies each invoice line's cost type) + deterministic capitalization, depreciation, and journal entries + an external standards-drift watch agent |
-| **Data** | 987 real SROIE receipts (ICDAR 2019) + 160 synthetic B2B invoices | Multi-month synthetic account balances, randomized realistic anomalies | 23 hand-written test cases (4 categories) + a genuinely fresh 20-case holdout set | 300 synthetic journal entries (12 GL categories) + the same real SROIE dataset from Project 1 | 200 real, photographed receipts (CORD-v2) + 11 hand-verified real US receipts | 144 made-up invoice files (48 PDFs plus 48 photo-style images in the fair set), and 5 real personal PDF bills | Synthetic multi-line invoices (a 72-line development set across PDF text, page images and photos; a separately sealed 49-line PDF-text + 6-line photo holdout, run once); an IRS Publication 946-verified useful-life table; live external standards pages (FASB, IFRS) polled for drift |
-| **Core technique** | LangChain structured output (function calling). A 4-signal reliability system: reconciliation, field plausibility, semantic similarity, header validation | LangGraph `StateGraph` directly. 5 specialized agents, including a real parallel fan-out | A five-layer real check: rule-based pre-check, dedicated LLM injection classifier, the assistant's own response, a post-response advice-language check, a usefulness judge | DistilBERT fine-tuning (GL classification) + LayoutLMv2 fine-tuning (layout-aware address extraction, using real bounding-box position) | Vision-direct extraction (Claude reads the image directly) vs. OCR-then-parse baselines, with a multi-run consistency check and cross-validation safety layer | One LLM judgment (classification and stated dates); everything else is tested code: exact-decimal schedules, balanced journal entries, a $500 threshold, end dates computed in code, and a set of document checks that send doubtful bills to a review list | The model labels only each line's cost type; a verified useful-life lookup table, an exact-decimal straight-line schedule, a dollar safe-harbor capitalization rule (with a same-vendor invoice-splitting detector), and balanced journal entries are all deterministic code, never the model. A separate `httpx`-based watcher flags external standards-page changes for a human to decide, and never edits the rulebook itself |
-| **Core finding** | 7 distinct reliability blind spots found and fixed through direct investigation, not designed correctly upfront. Final result (100% precision on "trust this" predictions) confirmed to generalize on a genuinely fresh holdout set | 100% accuracy on every real anomaly type, confirmed on two independent holdout runs. A real model fabrication was caught by an independent validator, after a prompt-only fix was tested and found insufficient | The rule-based pre-check had a real, severe generalization gap (0/6 on genuinely new injection techniques), closed directly by adding a dedicated LLM classifier (6/6 on a second holdout run). A real blind spot in the scoring itself was found via live testing and fixed with a dedicated usefulness judge | Zero-shot journal classification reached 90.0%, with one dominant, real weakness (Accounts Receivable vs. Service Revenue confusion). Fine-tuning closed it to 100%, verified as genuine task learning (not memorization) on entirely novel vendors. LayoutLMv2 closed Project 1's real 0%-exact-match address ceiling to 97.2% token-level F1 — genuinely comparable to the published SROIE benchmark, after discovering the stricter exact-match metric had been giving a misleading picture of genuinely strong performance | Vision-direct beat OCR by 3.6x (87.9% vs. 24.5%/81% total-price accuracy). The project's worst failure (8 different wrong totals across 8 runs on one receipt) was traced past glare and QR codes to its real root cause: email compression destroying the image before the model ever saw it — reframing an apparent model limitation as a real, upstream data-quality problem | Reading a photo twice and getting the same answer is not proof it is right. Arithmetic and plausibility checks in code caught what repeat reads could not, and the model is unreliable at date arithmetic, so code does it. On an untouched fresh set the PDFs were right 48 of 48; photos had 7 flagged and 1 wrong-and-unflagged | The sealed holdout (run once, never tuned on) scored 49 of 49 lines on PDF text and 6 of 6 on photos, zero flagged, zero silent errors — matching development-set accuracy, real evidence the system generalizes rather than being fitted to its own tuning data. 870 offline unit tests pass with no API key needed |
-| **Deployment** | A live ECS Service, deployed cleanly on the first attempt with zero new bugs. Three real fixes from the Month-End Close Assistant's deployment were applied proactively — direct evidence those fixes addressed real root causes, not just one project's symptoms | A live ECS Service with a real multi-agent graph and a live demo page. 3 distinct real deployment bugs were diagnosed and fixed with direct evidence at each step | A live, interactive ECS Service — visitors type any prompt, including real attempts to break it, and see exactly which layer catches it. Every lesson from prior deployments applied proactively; reached `RUNNING` on the first attempt | A live ECS Service (the LayoutLMv2 address-extraction model specifically), deployed on CPU-only Fargate as a deliberate cost trade-off (~100x cheaper per hour than GPU-backed EC2, reasonable for a one-question-at-a-time demo). Three real, distinct bugs found and fixed | A live ECS Fargate service, working end-to-end after resolving five distinct real infrastructure issues (three IAM permission gaps, a wrong deployment script for the actual environment, and a genuine SDK version bug), confirmed against a diverse batch of real receipts in production | Web demo on ECS Fargate (free sample bills, rate-limited uploads, a "to be reviewed by user" box), started and stopped on demand. Three deployment issues were found and fixed | A live ECS Service on Fargate, Docker-built and verified both locally and in-container (a missing data file in the Docker image was caught by reproducing the exact 500 error in a sandboxed simulation, before and after the fix), then verified live by opening the demo in a real browser |
-| **Real bugs found & fixed** | A real data-format mismatch (documentation vs. actual downloaded data), a Parquet schema quirk silently hiding missing values, a currency-comparison bug under-reporting real accuracy, and 4 distinct reliability-system blind spots — each found by refusing to accept a good-looking number at face value | A genuine uvicorn/Docker import-path issue, an unexplained file silently dropped from a broader folder copy, and a real IAM permission gap — each diagnosed with direct evidence (inspecting the built container's actual filesystem, checking the image's real existence) before being fixed | A confirmed generalization gap in rule-based prompt-injection detection, a real blind spot in evaluation scoring itself (checking a response existed, not that it was useful) that hid a factual hallucination and a recurring deflection pattern, and a judge-calibration check where an initial "looks fine" read was tested against a comparable case and found wrong | A BIO-labeling granularity misunderstanding (SROIE's "words" are whole lines, not tokens — confirmed failing 0/625 before the real fix), a severe word-to-token misalignment bug masking genuinely strong model performance (0.0% exact match despite healthy training loss), a disproven hypothesis about JALAN-line mislabeling, and a corrected false claim about required dataset size, checked directly against the real published paper | Three sequential real IAM/infrastructure issues (Secrets Manager, ECR pull, CloudWatch log group creation), a genuine `anthropic` SDK/httpx version incompatibility reproduced and fixed directly in sandbox, and a resolution-based safety check that was built too strict and corrected after real evidence disproved it | An SDK with no temperature option (the first run silently failed on every file), model date-arithmetic errors, a bill read as an ordinary expense that still stated a running service period, a real insurance bill whose "expiration date" was counted as a covered day (366 days instead of 365), a missing log-group permission, and a container installing a different library version than the one tested | `Dockerfile` silently omitting 4 of 5 required data files (image-only bug, the dev server was never affected); `httpx` present in dev requirements but missing from the service's deploy requirements, breaking the container at runtime; a generic exception-name error shown to users replaced with the real HTTP status and a concrete recommendation; a dedup bug in the findings feed caught by its own regression test before shipping (deciding the newest duplicate was incorrectly resurrecting an older, superseded one); a site actively blocking the watcher (FASB, HTTP 403) diagnosed as bot detection, documented as a standing manual-check limitation rather than papered over |
+| 🧩 **Problem type** | Structured extraction + output reliability engineering | Multi-agent orchestration | Systematic evaluation + defense-in-depth guardrails | Fine-tuning (SFT) + layout-aware document understanding | Vision-direct multimodal extraction | Document understanding + judgment (capitalize vs. expense) with deterministic accounting | Structured extraction (the model classifies each invoice line's cost type) + deterministic capitalization, depreciation, and journal entries + an external standards-drift watch agent |
+| 🗂️ **Data** | 987 real SROIE receipts (ICDAR 2019) + 160 synthetic B2B invoices | Multi-month synthetic account balances, randomized realistic anomalies | 23 hand-written test cases (4 categories) + a genuinely fresh 20-case holdout set | 300 synthetic journal entries (12 GL categories) + the same real SROIE dataset from Project 1 | 200 real, photographed receipts (CORD-v2) + 11 hand-verified real US receipts | 144 made-up invoice files (48 PDFs plus 48 photo-style images in the fair set), and 5 real personal PDF bills | Synthetic multi-line invoices (a 72-line development set across PDF text, page images and photos; a separately sealed 49-line PDF-text + 6-line photo holdout, run once); an IRS Publication 946-verified useful-life table; live external standards pages (FASB, IFRS) polled for drift |
+| ⚙️ **Core technique** | LangChain structured output (function calling). A 4-signal reliability system: reconciliation, field plausibility, semantic similarity, header validation | LangGraph `StateGraph` directly. 5 specialized agents, including a real parallel fan-out | A five-layer real check: rule-based pre-check, dedicated LLM injection classifier, the assistant's own response, a post-response advice-language check, a usefulness judge | DistilBERT fine-tuning (GL classification) + LayoutLMv2 fine-tuning (layout-aware address extraction, using real bounding-box position) | Vision-direct extraction (Claude reads the image directly) vs. OCR-then-parse baselines, with a multi-run consistency check and cross-validation safety layer | One LLM judgment (classification and stated dates); everything else is tested code: exact-decimal schedules, balanced journal entries, a $500 threshold, end dates computed in code, and a set of document checks that send doubtful bills to a review list | The model labels only each line's cost type; a verified useful-life lookup table, an exact-decimal straight-line schedule, a dollar safe-harbor capitalization rule (with a same-vendor invoice-splitting detector), and balanced journal entries are all deterministic code, never the model. A separate `httpx`-based watcher flags external standards-page changes for a human to decide, and never edits the rulebook itself |
+| 💡 **Core finding** | 7 distinct reliability blind spots found and fixed through direct investigation, not designed correctly upfront. Final result (100% precision on "trust this" predictions) confirmed to generalize on a genuinely fresh holdout set | 100% accuracy on every real anomaly type, confirmed on two independent holdout runs. A real model fabrication was caught by an independent validator, after a prompt-only fix was tested and found insufficient | The rule-based pre-check had a real, severe generalization gap (0/6 on genuinely new injection techniques), closed directly by adding a dedicated LLM classifier (6/6 on a second holdout run). A real blind spot in the scoring itself was found via live testing and fixed with a dedicated usefulness judge | Zero-shot journal classification reached 90.0%, with one dominant, real weakness (Accounts Receivable vs. Service Revenue confusion). Fine-tuning closed it to 100%, verified as genuine task learning (not memorization) on entirely novel vendors. LayoutLMv2 closed Project 1's real 0%-exact-match address ceiling to 97.2% token-level F1 — genuinely comparable to the published SROIE benchmark, after discovering the stricter exact-match metric had been giving a misleading picture of genuinely strong performance | Vision-direct beat OCR by 3.6x (87.9% vs. 24.5%/81% total-price accuracy). The project's worst failure (8 different wrong totals across 8 runs on one receipt) was traced past glare and QR codes to its real root cause: email compression destroying the image before the model ever saw it — reframing an apparent model limitation as a real, upstream data-quality problem | Reading a photo twice and getting the same answer is not proof it is right. Arithmetic and plausibility checks in code caught what repeat reads could not, and the model is unreliable at date arithmetic, so code does it. On an untouched fresh set the PDFs were right 48 of 48; photos had 7 flagged and 1 wrong-and-unflagged | The sealed holdout (run once, never tuned on) scored 49 of 49 lines on PDF text and 6 of 6 on photos, zero flagged, zero silent errors — matching development-set accuracy, real evidence the system generalizes rather than being fitted to its own tuning data. 870 offline unit tests pass with no API key needed |
+| 🚀 **Deployment** | A live ECS Service, deployed cleanly on the first attempt with zero new bugs. Three real fixes from the Month-End Close Assistant's deployment were applied proactively — direct evidence those fixes addressed real root causes, not just one project's symptoms | A live ECS Service with a real multi-agent graph and a live demo page. 3 distinct real deployment bugs were diagnosed and fixed with direct evidence at each step | A live, interactive ECS Service — visitors type any prompt, including real attempts to break it, and see exactly which layer catches it. Every lesson from prior deployments applied proactively; reached `RUNNING` on the first attempt | A live ECS Service (the LayoutLMv2 address-extraction model specifically), deployed on CPU-only Fargate as a deliberate cost trade-off (~100x cheaper per hour than GPU-backed EC2, reasonable for a one-question-at-a-time demo). Three real, distinct bugs found and fixed | A live ECS Fargate service, working end-to-end after resolving five distinct real infrastructure issues (three IAM permission gaps, a wrong deployment script for the actual environment, and a genuine SDK version bug), confirmed against a diverse batch of real receipts in production | Web demo on ECS Fargate (free sample bills, rate-limited uploads, a "to be reviewed by user" box), started and stopped on demand. Three deployment issues were found and fixed | A live ECS Service on Fargate, Docker-built and verified both locally and in-container (a missing data file in the Docker image was caught by reproducing the exact 500 error in a sandboxed simulation, before and after the fix), then verified live by opening the demo in a real browser |
+| 🐛 **Real bugs found & fixed** | A real data-format mismatch (documentation vs. actual downloaded data), a Parquet schema quirk silently hiding missing values, a currency-comparison bug under-reporting real accuracy, and 4 distinct reliability-system blind spots — each found by refusing to accept a good-looking number at face value | A genuine uvicorn/Docker import-path issue, an unexplained file silently dropped from a broader folder copy, and a real IAM permission gap — each diagnosed with direct evidence (inspecting the built container's actual filesystem, checking the image's real existence) before being fixed | A confirmed generalization gap in rule-based prompt-injection detection, a real blind spot in evaluation scoring itself (checking a response existed, not that it was useful) that hid a factual hallucination and a recurring deflection pattern, and a judge-calibration check where an initial "looks fine" read was tested against a comparable case and found wrong | A BIO-labeling granularity misunderstanding (SROIE's "words" are whole lines, not tokens — confirmed failing 0/625 before the real fix), a severe word-to-token misalignment bug masking genuinely strong model performance (0.0% exact match despite healthy training loss), a disproven hypothesis about JALAN-line mislabeling, and a corrected false claim about required dataset size, checked directly against the real published paper | Three sequential real IAM/infrastructure issues (Secrets Manager, ECR pull, CloudWatch log group creation), a genuine `anthropic` SDK/httpx version incompatibility reproduced and fixed directly in sandbox, and a resolution-based safety check that was built too strict and corrected after real evidence disproved it | An SDK with no temperature option (the first run silently failed on every file), model date-arithmetic errors, a bill read as an ordinary expense that still stated a running service period, a real insurance bill whose "expiration date" was counted as a covered day (366 days instead of 365), a missing log-group permission, and a container installing a different library version than the one tested | `Dockerfile` silently omitting 4 of 5 required data files (image-only bug, the dev server was never affected); `httpx` present in dev requirements but missing from the service's deploy requirements, breaking the container at runtime; a generic exception-name error shown to users replaced with the real HTTP status and a concrete recommendation; a dedup bug in the findings feed caught by its own regression test before shipping (deciding the newest duplicate was incorrectly resurrecting an older, superseded one); a site actively blocking the watcher (FASB, HTTP 403) diagnosed as bot detection, documented as a standing manual-check limitation rather than papered over |
 
 ---
 
-## What this portfolio actually demonstrates
+## 🧭 What this portfolio actually demonstrates
 
 **Breadth across ML problem types and current AI Engineering skill
 clusters.** This portfolio includes a genuine regression/forecasting
@@ -127,7 +145,7 @@ rather than a forced or hidden result.
 
 ---
 
-## Resume bullets (pick and adapt per application)
+## 📄 Resume bullets (pick and adapt per application)
 
 - Built and deployed five end-to-end ML pipelines (time-series
   forecasting, imbalanced classification, unsupervised anomaly
@@ -234,9 +252,11 @@ rather than a forced or hidden result.
 
 ---
 
-## Interview talking points (STAR-style, drawn from real events)
+## 🎤 Interview talking points (STAR-style, drawn from real events)
 
-### "Tell me about a time you found a bug in production"
+<details>
+<summary><strong>"Tell me about a time you found a bug in production"</strong></summary>
+
 *The stale-Dockerfile bug (credit-risk project).* Three new model
 scripts were added to a pipeline. The container kept exiting cleanly
 with code 0. It looked successful. CloudWatch logs from two separate
@@ -246,7 +266,11 @@ non-result was the real clue. It ruled out an out-of-memory error and
 pointed to a static, code-level cause instead. The local Dockerfile
 was still only running the original 4-script pipeline.
 
-### "Tell me about a hypothesis that didn't pan out"
+</details>
+
+<details>
+<summary><strong>"Tell me about a hypothesis that didn't pan out"</strong></summary>
+
 *The autoencoder vs. Isolation Forest test (anomaly detection
 project).* The prediction was that an autoencoder would fix Isolation
 Forest's weak spot on one anomaly type. It did worse instead. This was
@@ -269,7 +293,11 @@ change. A genuine negative result, correctly interpreted: the
 bottleneck wasn't the loss function at all — the real cause (a metric
 choice, not a training deficiency) was found afterward.
 
-### "Tell me about a hypothesis that turned out to be right"
+</details>
+
+<details>
+<summary><strong>"Tell me about a hypothesis that turned out to be right"</strong></summary>
+
 *The transformer vs. TF-IDF test (financial NLP project).* A TF-IDF
 baseline systematically misclassified plain factual financial
 sentences as positive. The hypothesis was that a transformer's
@@ -277,7 +305,11 @@ context-awareness would fix this specific failure mode. The exact same
 15 failing sentences were re-run through the fine-tuned model
 directly. All 15 were corrected.
 
-### "Tell me about validating a business signal you found"
+</details>
+
+<details>
+<summary><strong>"Tell me about validating a business signal you found"</strong></summary>
+
 *The sentiment-vs-revenue correlation (financial NLP project).* A
 strong lagged correlation (r=-0.728) appeared between filing sentiment
 and real revenue growth — with only 7 data points. A leave-one-out
@@ -288,7 +320,11 @@ the real finding: the sample was too small to trust as a discovered
 signal. This was reported honestly, rather than citing whichever
 exclusion looked best.
 
-### "Tell me about debugging something you couldn't reproduce"
+</details>
+
+<details>
+<summary><strong>"Tell me about debugging something you couldn't reproduce"</strong></summary>
+
 *The AWS task-visibility mystery (financial NLP project).* A live ECS
 task launched successfully but could not be found, through five
 independent verification methods. Rather than keep guessing, the
@@ -297,7 +333,11 @@ attempt succeeded and was caught immediately. This suggested the first
 attempt likely also succeeded, but was missed due to an AWS-side
 indexing delay, not a real infrastructure fault.
 
-### "Tell me about building an agent, not just a chatbot"
+</details>
+
+<details>
+<summary><strong>"Tell me about building an agent, not just a chatbot"</strong></summary>
+
 *The financial RAG agent's tool-routing evaluation.* Three tools were
 built: single-company search, cross-company comparison, and revenue
 lookup. Routing was tested with 9 questions, including two deliberate
@@ -309,7 +349,11 @@ rather than fabricating a number. Routing accuracy was 100% on both
 traps specifically. This is real evidence the agent reasons about tool
 constraints, rather than just matching keywords.
 
-### "Tell me about verifying an LLM's output wasn't hallucinating"
+</details>
+
+<details>
+<summary><strong>"Tell me about verifying an LLM's output wasn't hallucinating"</strong></summary>
+
 *The RAG agent's groundedness investigation.* Real generated answers
 relied heavily on direct quotation. This enabled a genuinely mechanical
 check: extract every quoted claim, and verify it is a real substring
@@ -333,7 +377,11 @@ real resolution, was read correctly on the first attempt. This
 reframed the entire failure from an apparent AI reliability problem
 into a real, fixable data-pipeline issue.
 
-### "Tell me about a deployment that didn't go smoothly"
+</details>
+
+<details>
+<summary><strong>"Tell me about a deployment that didn't go smoothly"</strong></summary>
+
 *The financial RAG agent's live ECS Service deployment.* Five
 genuinely distinct issues came up in one deployment session. Each was
 diagnosed with direct CLI evidence, not guesswork: a secrets-management
@@ -359,7 +407,11 @@ application-level bug: a version incompatibility between the pinned
 SDK and a newer underlying HTTP library, reproduced and confirmed
 fixed directly in a local sandbox before redeploying.
 
-### "Tell me about building a system you didn't fully trust, and how you made it trustworthy"
+</details>
+
+<details>
+<summary><strong>"Tell me about building a system you didn't fully trust, and how you made it trustworthy"</strong></summary>
+
 *The document extraction project's reliability system.* A two-signal
 "trust this or don't" system was built for structured invoice
 extraction: confidence plus financial reconciliation. The first real
@@ -393,7 +445,11 @@ close that gap — verified directly to work, catching 6/6 on a second
 holdout run, confirmed by checking which specific layer blocked each
 case rather than assuming the fix worked.
 
-### "Tell me about relying on a public dataset or library that turned out to be broken"
+</details>
+
+<details>
+<summary><strong>"Tell me about relying on a public dataset or library that turned out to be broken"</strong></summary>
+
 *Financial PhraseBank loading (financial NLP project).* The commonly
 documented way to load this benchmark is fully broken. This was
 resolved by bypassing the fragile library abstraction entirely —
@@ -401,7 +457,11 @@ downloading and parsing the raw source file directly. This is also a
 more durable fix long-term, since it no longer depends on deprecated
 script-execution support existing at all.
 
-### "Tell me about a time research or documentation was wrong and you had to verify reality directly"
+</details>
+
+<details>
+<summary><strong>"Tell me about a time research or documentation was wrong and you had to verify reality directly"</strong></summary>
+
 *The SROIE data format mismatch (document extraction project).* The
 official documentation for a real academic benchmark dataset described
 one file format. The actually-downloaded data, from a specific real
@@ -429,7 +489,11 @@ already-trained model revealed a genuinely strong, comparable result
 (97.2% F1) that had been hiding behind the wrong yardstick the entire
 time.
 
-### "Tell me about testing whether a fix actually worked, not just assuming it did"
+</details>
+
+<details>
+<summary><strong>"Tell me about testing whether a fix actually worked, not just assuming it did"</strong></summary>
+
 *The month-end close assistant's prompt-only fix, tested and found
 insufficient.* A multi-agent close-analysis system fabricated a causal
 link between two unrelated accounts, inventing a plausible-sounding
@@ -458,7 +522,11 @@ directly verified with a real overlap check (confirmed to actually
 catch a deliberately reused vendor before being trusted). Result: 24/24
 — real evidence of genuine task learning, not memorization.
 
-### "Tell me about a really difficult, frustrating debugging session"
+</details>
+
+<details>
+<summary><strong>"Tell me about a really difficult, frustrating debugging session"</strong></summary>
+
 *Deploying the month-end close assistant live.* Three genuinely
 distinct real bugs stacked on top of each other during one deployment
 session. First, a Docker/uvicorn import-path issue, fixed by switching
@@ -497,7 +565,11 @@ non-persistent storage, and the free GPU tier's quota was confirmed
 exhausted, requiring real compute units to be purchased to continue
 same-day.
 
-### "Tell me about finding a bug your tests couldn't catch"
+</details>
+
+<details>
+<summary><strong>"Tell me about finding a bug your tests couldn't catch"</strong></summary>
+
 *The insurance "expiration date" (prepaid expense project).* The tool had
 done very well on made-up invoices, but none of them used the word
 "expires". On the first real insurance bill, the policy ran from 05/17/2026
@@ -513,7 +585,11 @@ do arithmetic. I reported honestly that the fix was confirmed on one real
 bill and unit tests, not on a fresh set. I also had told the person the first
 schedule was right before I had checked it, which I owned and corrected.
 
-### "Tell me about a time you wasted time or money and what you changed"
+</details>
+
+<details>
+<summary><strong>"Tell me about a time you wasted time or money and what you changed"</strong></summary>
+
 *Repeat evaluation runs (prepaid expense project).* Early on, evaluation
 runs were repeated on the same files, a stale copy of the code was run, and
 there was no limit on API calls, so a lot of money and time went on
@@ -524,7 +600,11 @@ usage line on every run, a code-version stamp to catch out-of-date files, and
 a rule that tests must pass before any paid run. The 48-photo fair run used
 139 live calls, and a cheaper real-bill test used 10.
 
-### "Tell me about a bug you caught before it reached anyone else"
+</details>
+
+<details>
+<summary><strong>"Tell me about a bug you caught before it reached anyone else"</strong></summary>
+
 *The fetch-failure dedup bug (Fixed Asset Register project).* A feature was
 built so that a blocked external site (one returning HTTP 403) would surface
 as an actionable finding instead of a silent failure. The first version
@@ -538,7 +618,11 @@ doesn't depend on decision state. The bug was found and fixed before a user
 ever saw it, specifically because the test was written to simulate the real
 repeated-use case rather than a single run.
 
-### "Tell me about a bug that only showed up in the container, not in dev"
+</details>
+
+<details>
+<summary><strong>"Tell me about a bug that only showed up in the container, not in dev"</strong></summary>
+
 *The missing data files (Fixed Asset Register project).* The dev server,
 run directly with `uvicorn`, worked perfectly, because it reads the real
 project folder. The Docker image did not: its `Dockerfile` copied only one
@@ -551,9 +635,12 @@ same simulation with the corrected `COPY data/ ./data/` returned a clean
 200 — proving the diagnosis and the fix with direct evidence, not just a
 clean-looking rebuild.
 
+</details>
+
+
 ---
 
-## Where each project's full write-up lives
+## 🔗 Where each project's full write-up lives
 
 - **Time-series forecasting**: [github.com/lordadrianbold/ts-forecast-project](https://github.com/lordadrianbold/time-series-forecast-project.git)
 - **Credit risk classification**: [github.com/lordadrianbold/credit-risk-project](https://github.com/lordadrianbold/credit-risk-project)
@@ -573,6 +660,7 @@ Double-check these URLs match your actual repo names exactly.
 Each project's `notes.md` is the detailed, week-by-week technical
 record. Each `README.md` is the front-door summary a reviewer sees
 first.
+
 
 
 
